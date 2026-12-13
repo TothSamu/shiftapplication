@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5a2643">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shift & save">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>Shift and save</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbefe6,#1d1216);--card:light-dark(#fffaf5,#2a1b21);--ink:light-dark(#3a1d2a,#f7e8e1);--soft:light-dark(#7d5a66,#c9aab2);
+--line:light-dark(#efd9cc,#43303a);--band:light-dark(#5a2643,#361a29);--bandInk:#fdeee4;
+--acc:light-dark(#e9862f,#f4a053);--accSoft:light-dark(#fde3c8,#4a3020);
+--day:light-dark(#f6c98d,#9a6a32);--night:light-dark(#8f74c4,#7b62b0);--sun:light-dark(#de6f82,#c45a6d);--bonus:light-dark(#e9862f,#f4a053);
+--field:light-dark(#fff,#21151a);--jar:light-dark(#fff6ee,#3a2730);--jarl:light-dark(#e6cbbd,#5a4450)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+header{background:var(--band);color:var(--bandInk);padding-top:calc(18px + env(safe-area-inset-top,0px));position:relative;overflow:hidden}
+header .wrap{position:relative}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.top h1{font-size:clamp(30px,5vw,44px)}
+.sub{opacity:.8;font-size:15px;margin-top:4px}
+.big{text-align:right}
+.big b{display:block;font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(30px,6vw,48px);line-height:1;color:#ffc98f}
+.big span{font-size:14px;opacity:.85}
+.syncrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+.sync{font-size:14px;opacity:.85}
+.savebtn{border:0;background:#ffc98f;color:#3a1d2a;font-weight:800;border-radius:999px;padding:8px 22px;min-height:44px}
+nav{display:flex;gap:6px;margin-top:18px}
+nav button{border:0;background:transparent;color:var(--bandInk);padding:12px 18px;border-radius:16px 16px 0 0;font-weight:800;min-height:48px;opacity:.8}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+.glow{position:absolute;right:-60px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,#ffb46a55,transparent 70%);pointer-events:none}
+main{padding-block:22px calc(60px + env(safe-area-inset-bottom,0px))}
+.view{display:none}.view.on{display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:24px;padding:18px;box-shadow:0 1px 0 var(--line),0 10px 30px -18px #5a264366}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.mhead h2{font-size:26px}
+.ib{border:0;background:var(--accSoft);border-radius:50%;width:44px;height:44px;display:grid;place-items:center;flex:none}
+.ib svg{width:20px;height:20px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dow{font-size:13px;font-weight:800;color:var(--soft);text-align:center;padding-bottom:2px}
+.dow.s{color:var(--sun)}
+.d{border:0;background:var(--bg);border-radius:14px;min-height:74px;padding:6px 5px;text-align:left;display:flex;flex-direction:column;gap:3px;position:relative}
+.d.out{opacity:.35}
+.d.sunc{background:light-dark(#fbe3e4,#2f1a20)}
+.d.today{box-shadow:inset 0 0 0 2px var(--acc)}
+.d .n{font-weight:800;font-size:14px}
+.d .chip{display:block;height:7px;border-radius:4px;background:var(--day)}
+.d .chip.nt{background:var(--night)}.d .chip.sn{background:var(--sun)}
+.d .chip.plan{opacity:.45}
+.d .amt{font-size:13px;font-weight:700;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d .star{position:absolute;right:6px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--bonus)}
+@media(max-width:520px){.d{min-height:60px;border-radius:10px;padding:5px 3px}.d .amt{font-size:11.5px}.cal{gap:3px}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--soft)}
+.legend i{display:inline-block;width:14px;height:8px;border-radius:4px;margin-right:6px;vertical-align:middle}
+.hint{font-size:14px;color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--bg);border-radius:16px;padding:10px 12px}
+.stat b{display:block;font-family:Fredoka,sans-serif;font-size:22px;font-weight:600}
+.stat span{font-size:13px;color:var(--soft)}
+.total{font-family:Fredoka,sans-serif;font-size:clamp(34px,5vw,44px);font-weight:600;line-height:1}
+.bars{display:grid;gap:10px;margin-top:8px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
+.bar .tr{grid-column:1/-1;height:12px;border-radius:6px;background:var(--bg);overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:6px}
+.list{display:grid;gap:8px;margin-top:10px}
+.row{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:8px 10px;border:0;width:100%;text-align:left}
+.row .when{flex:1;min-width:0}
+.row .when b{display:block}
+.row .when span{font-size:13px;color:var(--soft)}
+.row .pay{font-weight:800;white-space:nowrap}
+.sec{margin-top:20px}
+.sec h3{font-size:19px;margin-bottom:6px}
+/* sheet */
+.ov{position:fixed;inset:0;background:#2a101c88;display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
+.ov.on{display:flex}
+@media(min-width:700px){.ov{align-items:center}}
+.sheet{background:var(--card);border-radius:26px;width:min(560px,100%);max-height:calc(100% - 12px);overflow:auto;padding:20px}
+.sheet h2{font-size:26px}
+.shead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+label{display:block;font-size:14px;font-weight:700;color:var(--soft)}
+input,select{width:100%;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--field);min-height:46px;margin-top:4px}
+input:focus,select:focus{border-color:var(--acc);outline:none}
+input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--acc);flex:none}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:420px){.f3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fs{display:grid;gap:12px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:700;color:var(--ink);min-height:44px}
+.pre{display:flex;gap:6px;flex-wrap:wrap}
+.pill{border:2px solid var(--line);background:var(--field);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;font-size:15px}
+.pill:hover{border-color:var(--acc)}
+.btn{border:0;background:var(--acc);color:#2b1205;font-weight:800;border-radius:14px;padding:12px 18px;min-height:48px}
+.btn.alt{background:var(--accSoft);color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--soft);padding-inline:10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.preview{background:var(--accSoft);border-radius:16px;padding:12px 14px;font-size:15px}
+.preview b{font-family:Fredoka,sans-serif;font-size:24px;font-weight:600;display:block}
+/* goals */
+.goals{display:grid;gap:22px}
+.goal{display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px}
+@media(max-width:700px){.goal{grid-template-columns:minmax(0,1fr)}}
+.jar{display:flex;flex-direction:column;align-items:center;gap:6px}
+.jar svg{width:100%;max-width:200px;height:auto}
+@media(max-width:700px){.jar svg{max-width:130px}.big{text-align:left}}
+.jar .pct{font-family:Fredoka,sans-serif;font-size:28px;font-weight:600}
+.gname{font-family:Fredoka,sans-serif;font-size:28px;font-weight:600;border:0;background:transparent;padding:4px 0;border-radius:8px;margin:0}
+.gname:focus{background:var(--field);padding-inline:8px}
+.hours{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 2px}
+.hours b{font-family:Fredoka,sans-serif;font-size:clamp(38px,6vw,54px);font-weight:600;line-height:1;color:var(--acc)}
+.hours span{font-size:17px;font-weight:700}
+.items{display:grid;gap:8px;margin:12px 0}
+.item{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:14px;padding:8px 10px}
+.item .nm{flex:1;min-width:0}
+.item .nm a,.item .nm span.t{font-weight:700;overflow-wrap:anywhere}
+.item .nm small{display:block;font-size:13px;color:var(--soft)}
+.item.got .nm a,.item.got .nm span.t{text-decoration:line-through;opacity:.6}
+.item .pr{font-weight:800;white-space:nowrap}
+.addi{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 80px auto;gap:8px;align-items:end}
+@media(max-width:600px){.addi{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.addi .full{grid-column:1/-1}}
+.paybox{background:var(--bg);border-radius:16px;padding:8px 12px 12px;display:grid;gap:8px;margin-top:10px}
+.saved{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:10px}
+.saved label{flex:1 1 160px}
+.empty{text-align:center;padding:30px 18px}
+.idea{display:grid;gap:8px;text-align:left;margin:18px auto 0;max-width:560px}
+.note{font-size:13px;color:var(--soft)}
+.rates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+@media(max-width:760px){.rates{grid-template-columns:minmax(0,1fr)}}
+.rtab{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:center}
+.rtab .h{font-size:13px;font-weight:800;color:var(--soft)}
+.rtab input{margin:0}
+.warn{background:#fff0c2;color:#3a1d2a;border:3px solid #e9862f;border-radius:24px;padding:16px 18px;margin-bottom:22px;display:grid;gap:8px}
+.warn h2{font-size:24px}.warn p{margin:0}
+.warn a{font-weight:800}
+.imp{background:var(--accSoft);border-radius:24px;padding:16px 18px;margin-bottom:22px;display:grid;gap:10px}
+.imp h2{font-size:24px}
+.imp .sl{display:flex;flex-wrap:wrap;gap:6px}
+.imp .sl span{background:var(--card);border-radius:10px;padding:4px 10px;font-size:14px;font-weight:700}
+.imp .sl span.have{opacity:.5;text-decoration:line-through}
+details.paste{margin-bottom:22px}
+details.paste summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;color:var(--soft)}
+textarea{width:100%;min-height:130px;font:15px/1.4 Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:inherit;margin-top:4px}
+textarea:focus{border-color:var(--acc);outline:none}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:999px;display:none;align-items:center;gap:10px;z-index:30;font-weight:700;max-width:calc(100% - 24px)}
+.toast.on{display:flex}
+.toast button{border:0;background:var(--acc);color:#2b1205;border-radius:999px;padding:8px 14px;font-weight:800;min-height:40px}
+@media(prefers-reduced-motion:no-preference){.bar .tr i,.fillr{transition:all .4s ease}}
+</style>
+</head>
+<body>
+<header>
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Shift and save</h1>
+        <div class="sub" id="subline">Your hours, your pay, your next treat</div>
+      </div>
+      <div class="big"><span id="bigLbl">This month</span><b id="bigNum">0 Ft</b><span id="bigSub"></span></div>
+    </div>
+    <div class="syncrow"><span class="sync" id="sync">Loading your data…</span><button id="saveBtn" class="savebtn">Save</button></div>
+    <nav role="tablist">
+      <button role="tab" data-v="shifts" aria-selected="true" id="tab-shifts">Shifts</button>
+      <button role="tab" data-v="goals" aria-selected="false" id="tab-goals">Goals</button>
+      <button role="tab" data-v="rates" aria-selected="false" id="tab-rates">Settings</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="warn"></div>
+  <section class="view on" id="v-shifts">
+    <div id="imp"></div>
+    <div class="grid2">
+      <div class="card">
+        <div class="mhead">
+          <button class="ib" id="prevM" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <h2 id="mTitle">Month</h2>
+          <button class="ib" id="nextM" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="cal" id="cal"></div>
+        <div class="legend">
+          <span><i style="background:var(--day)"></i>Day</span>
+          <span><i style="background:var(--night)"></i>Night</span>
+          <span><i style="background:var(--sun)"></i>Sunday or holiday</span>
+          <span><i style="background:var(--bonus);width:9px;height:9px;border-radius:50%"></i>Bonus</span>
+          <span>Faded = planned</span>
+        </div>
+        <p class="hint">Tap a day to add a shift. A shift that ends after midnight goes on the day it starts.</p>
+      </div>
+      <div class="card" id="summary"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-goals">
+    <div class="goals" id="goals"></div>
+  </section>
+
+  <section class="view" id="v-rates">
+    <div class="rates" id="rates"></div>
+  </section>
+</main>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('hu-HU',{maximumFractionDigits:0});
+const ft=n=>nf.format(Math.round(n||0))+' Ft';
+const kft=n=>{n=Math.round(n||0);return n>=10000?(Math.round(n/100)/10).toLocaleString('en')+'k':nf.format(n)};
+const hrs=h=>{const r=Math.round(h*100)/100;return (Number.isInteger(r)?r:r.toFixed(r*10%1?2:1))+' h'};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pdate=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const toMin=t=>{const[h,m]=String(t||'0:0').split(':').map(Number);return(h||0)*60+(m||0)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOWS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const r2=x=>Math.round(x*100)/100;
+const todayS=()=>ymd(new Date());
+
+/* ---------- state ---------- */
+const DEF={base:2100,linked:true,nightPct:15,sunPct:35,wdD:2100,wdN:2415,satSame:true,satD:2100,satN:2415,sunD:2835,sunN:3261,dayStart:6,nightStart:18,deduct:0,
+  presets:[{s:'06:00',e:'18:00'},{s:'18:00',e:'06:00'},{s:'06:00',e:'14:00'},{s:'14:00',e:'22:00'},{s:'22:00',e:'06:00'}],last:{s:'06:00',e:'18:00'}};
+const LS='shiftsave.v1';
+let S={settings:{...DEF},shifts:{},goals:{}},pending={};
+try{const raw=JSON.parse(localStorage.getItem(LS)||'null');if(raw){S.settings={...DEF,...raw.settings};S.shifts=raw.shifts||{};S.goals=raw.goals||{};pending=raw.pending||{}}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify({...S,pending}))}catch(e){}};
+let view='shifts',cur=(()=>{const d=new Date();return{y:d.getFullYear(),m:d.getMonth()}})();
+
+/* ---------- rates & pay ---------- */
+const up=x=>Math.ceil(r2(x));
+function rates(){
+  const s=S.settings,R={...s};
+  if(s.linked){R.wdD=+s.base;R.wdN=up(s.base*(1+s.nightPct/100));R.sunD=up(s.base*(1+s.sunPct/100));R.sunN=up(s.base*(1+s.nightPct/100)*(1+s.sunPct/100))}
+  if(R.satSame){R.satD=R.wdD;R.satN=R.wdN}
+  return{wdD:+R.wdD,wdN:+R.wdN,satD:+R.satD,satN:+R.satN,sunD:+R.sunD,sunN:+R.sunN,satSame:!!R.satSame,dayStart:+R.dayStart,nightStart:+R.nightStart};
+}
+const KINDS0=[['wdD','Weekday, day','var(--day)'],['wdN','Weekday, night','var(--night)'],['satD','Saturday, day','var(--day)'],['satN','Saturday, night','var(--night)'],['sunD','Sunday or holiday, day','var(--sun)'],['sunN','Sunday or holiday, night','var(--sun)']];
+function kindsL(){return KINDS0.map(([k,l,c])=>[k,S.settings.satSame&&k.startsWith('wd')?l.replace('Weekday','Mon–Sat'):l,c])}
+function calc(s){
+  const R=s.rates||rates(),ds=R.dayStart*60,ns=R.nightStart*60;
+  const st=toMin(s.start);let en=toMin(s.end);if(en<=st)en+=1440;
+  const pts=new Set([st,en]);
+  for(let k=0;k<3;k++)for(const x of[0,ds,ns]){const p=k*1440+x;if(p>st&&p<en)pts.add(p)}
+  const arr=[...pts].sort((a,b)=>a-b),tot=en-st,f=tot>0?Math.max(0,tot-(+s.brk||0))/tot:0;
+  const by={};let base=0,night=0;const d0=pdate(s.date);
+  for(let i=0;i<arr.length-1;i++){
+    const a=arr[i],b=arr[i+1],mod=a%1440,isN=mod<ds||mod>=ns,dow=addD(d0,Math.floor(a/1440)).getDay();
+    const k=(s.holiday||dow===0)?'sun':(dow===6&&!R.satSame)?'sat':'wd',key=k+(isN?'N':'D'),m=(b-a)*f;
+    by[key]=(by[key]||0)+m/60;base+=m/60*(R[key]||0);if(isN)night+=m;
+  }
+  const bonus=s.bonusType==='pct'?base*(+s.bonus||0)/100:(+s.bonus||0),gross=base+bonus;
+  const sunny=!!(by.sunD||by.sunN);
+  return{hours:tot*f/60,by,base,bonus,gross,net:gross*(1-(+S.settings.deduct||0)/100),night:night>tot/2,sunny};
+}
+const shiftsIn=(a,b)=>Object.values(S.shifts).filter(s=>s.date>=a&&s.date<=b).sort((x,y)=>(x.date+x.start).localeCompare(y.date+y.start));
+function monthRange(y,m){return[ymd(new Date(y,m,1)),ymd(new Date(y,m+1,0))]}
+function avgRate(){
+  const t=todayS(),from=ymd(addD(new Date(),-90));let L=shiftsIn(from,t);if(!L.length)L=Object.values(S.shifts);
+  let h=0,n=0;for(const s of L){const c=calc(s);h+=c.hours;n+=c.net}
+  return h>0?{rate:n/h}:{rate:rates().wdD*(1-S.settings.deduct/100),fallback:true};
+}
+function usualLen(){const L=Object.values(S.shifts).map(s=>calc(s).hours).filter(h=>h>0).sort((a,b)=>a-b);return L.length?L[Math.floor(L.length/2)]:8}
+function weekPace(){const t=todayS(),L=shiftsIn(ymd(addD(new Date(),-27)),t);let n=0;for(const s of L)n+=calc(s).net;
+  if(n>0)return n/4;const [a,b]=monthRange(cur.y,cur.m);let p=0;for(const s of shiftsIn(t,b))p+=calc(s).net;const days=(pdate(b)-pdate(t))/864e5+1;return p>0?p/days*7:0}
+
+/* ---------- storage / sync ---------- */
+let db=null,app=null,ready=false,got={app:false,shifts:false,goals:false},chain=Promise.resolve(),offline=false;
+let timedOut=false,deviceMode=false,unsubs=[];const canImport=()=>offline||timedOut||(got.app&&got.shifts&&got.goals);
+const setSync=t=>{$('#sync').textContent=t;renderWarn()};
+const isApp=()=>window.navigator.standalone===true||window.matchMedia?.('(display-mode: standalone)').matches;
+function renderWarn(){const el=$('#warn');if(!el)return;
+  let hid=false;try{hid=localStorage.getItem('sas.hideInstall')==='1'}catch(e){}
+  if(deviceMode&&!isApp()&&!hid){el.innerHTML=`<div class="imp"><h2>Install it like an app</h2><p style="margin:0">iPhone: tap <b>Share</b> (the square with an arrow — in newer Safari it’s under the ••• or ≡ button) → <b>Add to Home Screen</b> → <b>Add</b>. Android: tap ⋮ → <b>Install app</b>. Then open it from your home screen.</p><div class="acts"><button class="btn ghost" id="hideInst">Hide this</button></div></div>`;return}const n=Object.keys(S.shifts).length;
+  if(offline)el.innerHTML=`<div class="warn"><h2>Not saving to your account</h2><p>You’re not signed in to Claude here, so anything you add stays only on this phone and can disappear. Shifts saved from another device won’t show either.</p><p><b>Fix:</b> sign in at <a href="https://claude.ai/login" target="_blank" rel="noopener">claude.ai</a> in this browser (or in the home-screen icon, which has its own sign-in), then open the app again. Opening it inside the Claude app also works.</p></div>`;
+  else if(timedOut&&!(got.shifts&&got.goals))el.innerHTML=`<div class="warn"><h2>Can’t load your saved shifts yet</h2><p>Check your internet connection, then close and reopen the app. Don’t add your shifts again — they’re safe in your account.</p></div>`;
+  else el.innerHTML='';}
+function put(kind,id,data){
+  if(kind==='settings'){S.settings=id;pending['settings']=id}
+  else{if(data)S[kind][id]=data;else delete S[kind][id];pending[kind+'/'+id]=data||null}
+  saveLocal();flushSoon();
+}
+let ft_=0;function flushSoon(){clearTimeout(ft_);ft_=setTimeout(flush,kindDelay)}
+let kindDelay=250;
+function flush(){
+  if(deviceMode){saveLocal();return}
+  if(!ready||!got.app||!got.shifts||!got.goals){if(offline)setSync('Saved on this device');return}
+  const keys=Object.keys(pending);if(!keys.length)return;
+  setSync('Saving…');
+  for(const k of keys){const v=pending[k];
+    chain=chain.then(async()=>{
+      try{
+        if(k==='settings')await app.set(JSON.parse(JSON.stringify(v)));
+        else{const[kind,id]=k.split('/');const ref=app.collection(kind).doc(id);v?await ref.set(JSON.parse(JSON.stringify(v))):await ref.delete()}
+        if(pending[k]===v)delete pending[k];saveLocal();
+      }catch(e){if(e&&e.code==='invalid_argument'&&k!=='settings'&&!deviceMode){goDevice();return}if(e&&e.code==='quota_exceeded')setSync('Storage is full — delete old shifts to save more');else setSync('Could not save just now — kept on this device')}
+    });
+  }
+  chain=chain.then(()=>{if(!deviceMode&&!Object.keys(pending).length)setSync('✓ All saved to your account')});
+}
+function applyPending(kind){for(const[k,v]of Object.entries(pending)){if(k==='settings'){if(kind==='app')S.settings={...DEF,...v};continue}const[kd,id]=k.split('/');if(kd!==kind)continue;if(v)S[kd][id]=v;else delete S[kd][id]}}
+function goDevice(){deviceMode=true;ready=false;offline=false;for(const u of unsubs)try{u()}catch(e){};unsubs=[];pending={};saveLocal();setSync('Saved on this phone · back it up in Settings');render()}
+async function initDb(){
+  const timer=setTimeout(()=>{timedOut=true;render();if(!ready||!got.shifts)setSync('Can’t reach your saved data yet — showing what’s on this device')},10000);
+  try{
+    if(!window.claude?.use){clearTimeout(timer);goDevice();return}
+    db=await window.claude.use('db');const user=await window.claude.use('user');const id=user?await user.id():null;
+    if(!db||!id){clearTimeout(timer);offline=true;setSync('Saved on this device only');render();return}
+    let cw=null;try{cw=await user.can?.('data.write')}catch(e){}
+    if(cw===false){clearTimeout(timer);goDevice();return}
+    app=db.doc('data/users/'+id+'/app');ready=true;
+    const done=()=>{if(got.app&&got.shifts&&got.goals){clearTimeout(timer);if(!Object.keys(pending).length)setSync('✓ All saved to your account');flush()}};
+    unsubs.push(app.onSnapshot(sn=>{if(sn.metadata.fromCache&&!sn.exists)return;if(sn.exists)S.settings={...DEF,...sn.data()};if(!sn.metadata.fromCache)got.app=true;applyPending('app');saveLocal();render();done()},e=>{clearTimeout(timer);offline=true;setSync('Saved on this device only')}));
+    for(const kind of['shifts','goals'])unsubs.push(app.collection(kind).onSnapshot(q=>{if(q.metadata.fromCache&&q.empty)return;const o={};for(const d of q.docs)o[d.id]={...d.data(),id:d.id};S[kind]=o;if(!q.metadata.fromCache)got[kind]=true;applyPending(kind);saveLocal();render();done()},e=>{clearTimeout(timer);offline=true;setSync('Saved on this device only')}));
+  }catch(e){clearTimeout(timer);offline=true;setSync('Saved on this device only');render()}
+}
+
+/* ---------- undo toast ---------- */
+let undoFn=null,tt=0;
+function toast(msg,undo){$('#toastMsg').textContent=msg;undoFn=undo;$('#toastUndo').style.display=undo?'':'none';$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{$('#toast').classList.remove('on');undoFn=null},6000)}
+$('#toastUndo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('on');render(true)};
+
+/* ---------- render ---------- */
+let deferred=false;
+function render(force){
+  const ae=document.activeElement;
+  if(!force&&ae&&ae.matches('input,select')&&ae.closest('main')){deferred=true;return}
+  deferred=false;const fid=ae&&ae.id;
+  renderImport();renderHeader();renderCal();renderSummary();renderGoals();renderRates();
+  if(fid&&force){const el=document.getElementById(fid);if(el&&el!==ae)el.focus()}
+}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(deferred)render()},0));
+
+function renderHeader(){
+  const[a,b]=monthRange(cur.y,cur.m);let g=0,n=0,h=0;for(const s of shiftsIn(a,b)){const c=calc(s);g+=c.gross;n+=c.net;h+=c.hours}
+  $('#bigLbl').textContent=MONTHS[cur.m]+' '+cur.y;
+  $('#bigNum').textContent=ft(S.settings.deduct>0?n:g);
+  $('#bigSub').textContent=hrs(h)+' worked or planned'+(S.settings.deduct>0?' · take-home':'');
+}
+function renderCal(){
+  $('#mTitle').textContent=MONTHS[cur.m]+' '+cur.y;
+  const first=new Date(cur.y,cur.m,1),off=(first.getDay()+6)%7,start=addD(first,-off),t=todayS();
+  const byDay={};for(const s of Object.values(S.shifts))(byDay[s.date]=byDay[s.date]||[]).push(s);
+  let h=DOWS.map((d,i)=>`<div class="dow${i===6?' s':''}">${d}</div>`).join('');
+  const weeks=Math.ceil((off+new Date(cur.y,cur.m+1,0).getDate())/7);
+  for(let i=0;i<weeks*7;i++){
+    const d=addD(start,i),k=ymd(d),L=(byDay[k]||[]).sort((a,b)=>a.start.localeCompare(b.start));
+    let sum=0,bon=false;const chips=L.map(s=>{const c=calc(s);sum+=c.net;if(c.bonus)bon=true;return`<span class="chip${c.sunny?' sn':c.night?' nt':''}${k>t?' plan':''}"></span>`}).join('');
+    h+=`<button class="d${d.getMonth()!==cur.m?' out':''}${d.getDay()===0?' sunc':''}${k===t?' today':''}" data-day="${k}" aria-label="${d.getDate()} ${MONTHS[d.getMonth()]}${L.length?', '+L.length+' shift':''}"><span class="n">${d.getDate()}</span>${chips}${bon?'<span class="star"></span>':''}${L.length?`<span class="amt">${kft(sum)}</span>`:''}</button>`;
+  }
+  $('#cal').innerHTML=h;
+}
+function renderSummary(){
+  const[a,b]=monthRange(cur.y,cur.m),t=todayS(),L=shiftsIn(a,b),R=rates(),dd=+S.settings.deduct||0;
+  let g=0,n=0,h=0,bon=0,done=0,plan=0;const by={},byFt={};
+  for(const s of L){const c=calc(s),Rs=s.rates||R;g+=c.gross;n+=c.net;h+=c.hours;bon+=c.bonus;(s.date<=t?(done+=c.net):(plan+=c.net));
+    for(const[k,v]of Object.entries(c.by)){by[k]=(by[k]||0)+v;byFt[k]=(byFt[k]||0)+v*(Rs[k]||0)}}
+  const rows=kindsL().filter(([k])=>by[k]).map(([k,l,c])=>({l,c,v:byFt[k],sub:hrs(by[k])}));
+  if(bon)rows.push({l:'Bonuses',c:'var(--bonus)',v:bon,sub:''});
+  const mx=Math.max(1,...rows.map(r=>r.v));
+  $('#summary').innerHTML=`
+    <span class="hint">${dd>0?'Take-home pay':'Pay'} for ${MONTHS[cur.m]}</span>
+    <div class="total">${ft(n)}</div>
+    ${dd>0?`<div class="hint">${ft(g)} before ${dd}% deductions</div>`:''}
+    <div class="stats">
+      <div class="stat"><b>${hrs(h)}</b><span>hours</span></div>
+      <div class="stat"><b>${L.length}</b><span>shifts</span></div>
+      <div class="stat"><b>${kft(bon)}</b><span>bonuses, Ft</span></div>
+    </div>
+    <div class="bars">
+      <div class="bar"><span>Earned so far</span><b>${ft(done)}</b><div class="tr"><i style="width:${n?done/n*100:0}%;background:var(--acc)"></i></div></div>
+      <div class="bar"><span>Still planned this month</span><b>${ft(plan)}</b><div class="tr"><i style="width:${n?plan/n*100:0}%;background:var(--acc);opacity:.45"></i></div></div>
+    </div>
+    ${rows.length?`<div class="sec"><h3>Where it comes from</h3><div class="bars">${rows.map(r=>`<div class="bar"><span>${r.l}${r.sub?` · ${r.sub}`:''}</span><b>${ft(r.v)}</b><div class="tr"><i style="width:${r.v/mx*100}%;background:${r.c}"></i></div></div>`).join('')}</div>${dd>0?'<p class="note">Amounts here are before deductions.</p>':''}</div>`:''}
+    <div class="sec"><h3>Shifts</h3>${L.length?`<div class="list">${L.map(s=>{const c=calc(s),d=pdate(s.date);return`<button class="row" data-day="${s.date}"><span class="when"><b>${DOWS[(d.getDay()+6)%7]} ${d.getDate()} · ${esc(s.start)}–${esc(s.end)}</b><span>${hrs(c.hours)}${c.bonus?' · bonus '+ft(c.bonus):''}${s.holiday?' · holiday':''}${s.note?' · '+esc(s.note):''}</span></span><span class="pay">${ft(c.net)}</span></button>`}).join('')}</div>`:'<p class="hint">No shifts this month yet. Tap a day on the calendar to add one.</p>'}</div>`;
+}
+
+/* ---------- day sheet ---------- */
+let sheetDay=null,editId=null,form=null;
+function openDay(k,id){sheetDay=k;editId=id||null;
+  const s=id?S.shifts[id]:null,l=S.settings.last||DEF.last;
+  form=s?{start:s.start,end:s.end,brk:s.brk||0,bonus:s.bonus||0,bonusType:s.bonusType||'ft',holiday:!!s.holiday,note:s.note||'',rep:0}:{start:l.s,end:l.e,brk:0,bonus:0,bonusType:'ft',holiday:false,note:'',rep:0};
+  renderSheet();$('#ov').classList.add('on');setTimeout(()=>$('#sheet').querySelector('button,input')?.focus(),30)}
+function closeSheet(){$('#ov').classList.remove('on');sheetDay=null}
+function renderSheet(){
+  const k=sheetDay,d=pdate(k),L=Object.values(S.shifts).filter(s=>s.date===k).sort((a,b)=>a.start.localeCompare(b.start));
+  const c=calc({...form,date:k});
+  $('#sheet').innerHTML=`
+  <div class="shead"><div><h2 id="sTitle">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}</h2>
+  <span class="hint">${editId?'Editing a shift':L.length?L.length+' shift'+(L.length>1?'s':'')+' this day':'No shifts yet'}</span></div>
+  <button class="ib" id="closeS" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  ${L.length&&!editId?`<div class="list" style="margin-bottom:14px">${L.map(s=>{const cc=calc(s);return`<div class="row"><span class="when"><b>${esc(s.start)}–${esc(s.end)}</b><span>${hrs(cc.hours)}${cc.bonus?' · bonus '+ft(cc.bonus):''}${s.note?' · '+esc(s.note):''}</span></span><span class="pay">${ft(cc.net)}</span><button class="btn ghost" data-edit="${esc(s.id)}">Edit</button><button class="btn ghost" data-del="${esc(s.id)}" aria-label="Delete shift">Delete</button></div>`}).join('')}</div>`:''}
+  <form class="fs" id="sf">
+    <div><label>Quick pick</label><div class="pre" style="margin-top:6px">${(S.settings.presets||[]).map((p,i)=>`<button type="button" class="pill" data-pre="${i}">${esc(p.s)}–${esc(p.e)}</button>`).join('')}</div></div>
+    <div class="f2"><label>Start<input type="time" id="f-start" value="${esc(form.start)}" required></label><label>End<input type="time" id="f-end" value="${esc(form.end)}" required></label></div>
+    <div class="f3">
+      <label>Unpaid break, min<input type="number" inputmode="numeric" min="0" step="5" id="f-brk" value="${esc(form.brk)}"></label>
+      <label>Bonus<input type="number" inputmode="numeric" min="0" id="f-bonus" value="${esc(form.bonus)}"></label>
+      <label>Bonus is<select id="f-btype"><option value="ft"${form.bonusType==='ft'?' selected':''}>Forint</option><option value="pct"${form.bonusType==='pct'?' selected':''}>% of shift pay</option></select></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="f-hol"${form.holiday?' checked':''}> Public holiday (pay Sunday rates)</label>
+    <label>Note<input type="text" id="f-note" value="${esc(form.note)}" placeholder="Optional, e.g. covered for someone"></label>
+    ${editId?'':`<label>Repeat weekly<select id="f-rep">${[0,1,2,3,4,6,8,12].map(n=>`<option value="${n}"${form.rep==n?' selected':''}>${n?'Also the next '+n+' week'+(n>1?'s':''):'Just this day'}</option>`).join('')}</select></label>`}
+    <div class="preview" id="pv"></div>
+    <div class="acts"><button class="btn" type="submit">${editId?'Save changes':'Add shift'}</button>
+    ${editId?'<button class="btn alt" type="button" id="cancelE">Cancel</button>':''}
+    <button class="btn ghost" type="button" id="savePre">Save times as quick pick</button></div>
+  </form>`;
+  updPreview();
+}
+function updPreview(){const c=calc({...form,date:sheetDay}),dd=+S.settings.deduct||0;const parts=kindsL().filter(([k])=>c.by[k]>0.001).map(([k,l])=>`${hrs(c.by[k])} ${l.toLowerCase()}`);
+  const el=$('#pv');if(el)el.innerHTML=`<b>${ft(c.net)}</b>${hrs(c.hours)} paid${parts.length?': '+parts.join(', '):''}${c.bonus?` · includes ${ft(c.bonus)} bonus`:''}${dd>0?` · after ${dd}% deductions`:''}`}
+function readForm(){form.start=$('#f-start').value||form.start;form.end=$('#f-end').value||form.end;form.brk=Math.max(0,+$('#f-brk').value||0);form.bonus=Math.max(0,+$('#f-bonus').value||0);form.bonusType=$('#f-btype').value;form.holiday=$('#f-hol').checked;form.note=$('#f-note').value.trim();form.rep=+($('#f-rep')?.value||0)}
+$('#sheet').addEventListener('input',e=>{if(e.target.closest('#sf')){readForm();updPreview()}});
+$('#sheet').addEventListener('change',e=>{if(e.target.closest('#sf')){readForm();updPreview()}});
+$('#sheet').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='closeS')return closeSheet();
+  if(b.dataset.pre!=null){const p=S.settings.presets[+b.dataset.pre];readForm();form.start=p.s;form.end=p.e;$('#f-start').value=p.s;$('#f-end').value=p.e;updPreview();return}
+  if(b.dataset.edit){openDay(sheetDay,b.dataset.edit);return}
+  if(b.dataset.del){const old=S.shifts[b.dataset.del];put('shifts',old.id,null);renderSheet();render(true);toast('Shift deleted',()=>put('shifts',old.id,old));return}
+  if(b.id==='cancelE'){openDay(sheetDay);return}
+  if(b.id==='savePre'){readForm();const P=S.settings.presets||[];if(!P.some(p=>p.s===form.start&&p.e===form.end)){put('settings',{...S.settings,presets:[...P,{s:form.start,e:form.end}].slice(-8)});renderSheet();toast('Saved as a quick pick')}return}
+});
+$('#sheet').addEventListener('submit',e=>{e.preventDefault();readForm();
+  const R=rates(),base={start:form.start,end:form.end,brk:form.brk,bonus:form.bonus,bonusType:form.bonusType,holiday:form.holiday,note:form.note};
+  if(editId){const old=S.shifts[editId];put('shifts',editId,{...old,...base});toast('Shift updated',()=>put('shifts',old.id,old));openDay(sheetDay)}
+  else{const ids=[];for(let w=0;w<=form.rep;w++){const id=uid();ids.push(id);put('shifts',id,{...base,id,date:ymd(addD(pdate(sheetDay),7*w)),rates:R,created:Date.now()})}
+    S.settings={...S.settings,last:{s:form.start,e:form.end}};put('settings',S.settings);
+    toast(ids.length>1?ids.length+' shifts added':'Shift added',()=>ids.forEach(i=>put('shifts',i,null)));closeSheet()}
+  render(true)});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetDay)closeSheet()});
+
+/* ---------- goals ---------- */
+const IDEA={name:'iPad setup',items:[
+  {name:'iPad (A16) 11-inch, 128 GB, Wi‑Fi',price:189990,qty:1,url:'https://tablet-pc.arukereso.hu/apple/ipad-2025-128gb-md4d4-p1181941063/'},
+  {name:'Smart Folio case for iPad (A16)',price:36290,qty:1,url:'https://www.apple.com/hu/shop/product/MDEP4ZM/A/smart-folio-a16-chipes-ipadhez-dinnyepiros'},
+  {name:'Apple Pencil (USB‑C)',price:36990,qty:1,url:'https://www.apple.com/hu/shop/ipad/accessories/apple-pencil/ipad-a16'}]};
+const FIXURL={'https://www.alza.hu/ipad-11-2025-128gb-wifi-kek-d12828300.htm':'https://tablet-pc.arukereso.hu/apple/ipad-2025-128gb-md4d4-p1181941063/','https://www.apple.com/hu/shop/product/MUWA3ZM/A/usb-c-s-apple-pencil':'https://www.apple.com/hu/shop/ipad/accessories/apple-pencil/ipad-a16'};
+const lnk=it=>FIXURL[it.url]||it.url||'';let editItem=null;
+function gTotals(g){let tot=0,gotV=0;for(const it of g.items||[]){const v=(+it.price||0)*(+it.qty||1);tot+=v;if(it.got)gotV+=v}
+  const P=gPay(g),have=Math.min(tot,gotV+(+g.saved||0)+P.earned),later=Math.min(tot,have+P.planned);
+  return{tot,have,later,earned:P.earned,planned:P.planned,from:P.from,left:Math.max(0,tot-have),pct:tot?have/tot:0,pctL:tot?later/tot:0}}
+function gFrom(g){if(g.from)return g.from;const d=g.created?new Date(g.created):new Date();return ymd(new Date(d.getFullYear(),d.getMonth(),1))}
+function gPay(g){const from=gFrom(g);if(g.pay===false)return{earned:0,planned:0,from};const sh=(g.share??100)/100,t=todayS();let e=0,p=0;
+  for(const s of Object.values(S.shifts)){if(s.date<from)continue;const n=calc(s).net*sh;if(s.date<=t)e+=n;else p+=n}return{earned:e,planned:p,from}}
+function jar(p,id,pl){const H=150,y=40+H*(1-p),yl=40+H*(1-Math.max(p,pl||0));return`<svg viewBox="0 0 200 210" aria-hidden="true">
+  <defs><clipPath id="jc${id}"><path d="M48 46 Q40 52 40 68 V178 Q40 196 60 196 H140 Q160 196 160 178 V68 Q160 52 152 46 Z"/></clipPath>
+  <linearGradient id="hg${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffc46b"/><stop offset="1" stop-color="#e9862f"/></linearGradient></defs>
+  <ellipse cx="100" cy="200" rx="66" ry="7" fill="#5a264322"/>
+  <path d="M48 46 Q40 52 40 68 V178 Q40 196 60 196 H140 Q160 196 160 178 V68 Q160 52 152 46 Z" style="fill:var(--jar);stroke:var(--jarl)" stroke-width="3"/>
+  <g clip-path="url(#jc${id})"><rect class="fillr" x="36" y="${yl}" width="130" height="${200-yl}" fill="#ffc46b" opacity=".35"/><rect class="fillr" x="36" y="${y}" width="130" height="${200-y}" fill="url(#hg${id})"/>
+  ${p>0.02?[[70,0],[104,8],[132,-2],[86,22],[120,26]].map(([x,dy])=>`<circle cx="${x}" cy="${Math.min(186,y+16+dy)}" r="9" fill="#ffd98f" stroke="#d97a22" stroke-width="2"/>`).join(''):''}
+  <path d="M54 62 Q52 120 56 176" stroke="#ffffff88" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+  <rect x="44" y="24" width="112" height="24" rx="8" fill="var(--band)"/><rect x="44" y="24" width="112" height="8" rx="4" fill="#ffffff22"/>
+  </svg>`}
+function guess(u){try{const x=new URL(u.trim());const segs=x.pathname.split('/').map(s=>decodeURIComponent(s)).filter(s=>/[a-z]/i.test(s)&&/[-_]/.test(s));
+  let s=segs.sort((a,b)=>b.length-a.length)[0]||'';s=s.replace(/\.(html?|php|aspx?)$/i,'').replace(/[-_]?(d|p|dp)?\d{5,}$/i,'').replace(/[-_+]+/g,' ').trim();
+  return{name:s?s[0].toUpperCase()+s.slice(1):'',shop:x.hostname.replace(/^www\.|^m\./,'')}}catch(e){return{name:'',shop:''}}}
+function renderGoals(){
+  const G=Object.values(S.goals).sort((a,b)=>(a.created||0)-(b.created||0)),A=avgRate(),R=rates(),dd=(+S.settings.deduct||0)/100,U=usualLen(),pace=weekPace();
+  let h='';
+  if(!G.length){h=`<div class="card empty"><div style="max-width:180px;margin:0 auto">${jar(.35,'e')}</div><h2 style="font-size:30px;margin-top:8px">What are you saving for?</h2>
+    <p class="hint">Add the things you want, with a link and a price, and I’ll show how many hours of work they take.</p>
+    <div class="idea card" style="background:var(--bg)"><b>Example goal: an iPad setup</b>${IDEA.items.map(i=>`<div class="item" style="background:var(--card)"><span class="nm"><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.name)}</a><small>${esc(guess(i.url).shop)}</small></span><span class="pr">${ft(i.price)}</span></div>`).join('')}
+    <p class="note">Prices checked December 2026 and may have changed. You can edit or remove anything after adding.</p>
+    <div class="acts"><button class="btn" id="addIdea">Add iPad setup as my goal</button><button class="btn alt" id="addEmpty">Start an empty goal</button></div></div></div>`}
+  for(const g of G){const T=gTotals(g),need=r=>T.left/(r*(1-dd));
+    const opts=[['At your average',A.rate,'var(--acc)'],['Weekday day',R.wdD*(1-dd),'var(--day)'],['Weekday night',R.wdN*(1-dd),'var(--night)'],['Sunday day',R.sunD*(1-dd),'var(--sun)'],['Sunday night',R.sunN*(1-dd),'var(--sun)']];
+    const hrsAvg=A.rate>0?T.left/A.rate:0,mx=Math.max(1,...opts.map(o=>T.left/o[1]));
+    const wk=pace>0?T.left/pace:0,eta=wk>0?addD(new Date(),Math.ceil(wk*7)):null;
+    h+=`<article class="card goal" data-g="${esc(g.id)}">
+      <div class="jar">${jar(T.pct,esc(g.id),T.pctL)}<div class="pct">${Math.floor(T.pct*100)}%</div><span class="hint">${ft(T.have)} of ${ft(T.tot)}</span>${T.planned>0&&T.pctL>T.pct?`<span class="hint">${Math.floor(T.pctL*100)}% after your planned shifts</span>`:''}</div>
+      <div>
+        <div class="acts" style="justify-content:space-between"><input class="gname" id="gn-${esc(g.id)}" data-gname value="${esc(g.name)}" aria-label="Goal name"><button class="btn ghost" data-gdel>Delete goal</button></div>
+        ${T.left>0?`<div class="hours"><b>${Math.ceil(hrsAvg)} h</b><span>of work to go · ${ft(T.left)} left</span></div>
+        <p class="hint" style="margin:0">That’s about ${Math.ceil(hrsAvg/U)} shift${Math.ceil(hrsAvg/U)===1?'':'s'} of ${hrs(U)} at ${ft(A.rate)}/h ${A.fallback?'(weekday day rate until you log shifts)':'(your average with bonuses'+(dd?', take-home':'')+')'}.${eta?` At your recent pace of ${ft(pace)} a week, you could have it around ${eta.getDate()} ${MONTHS[eta.getMonth()]}${eta.getFullYear()!==new Date().getFullYear()?' '+eta.getFullYear():''} if you saved it all.`:''}</p>
+        <div class="bars" style="margin-top:12px">${opts.map(([l,r,c])=>`<div class="bar"><span>${l} · ${ft(r)}/h</span><b>${hrs(Math.ceil(T.left/r*10)/10)}</b><div class="tr"><i style="width:${T.left/r/mx*100}%;background:${c}"></i></div></div>`).join('')}</div>`
+        :`<div class="hours"><b>Done!</b><span>You have everything for this goal.</span></div>`}
+        <div class="items">${(g.items||[]).map(it=>editItem===it.id?`<form class="item fs" data-i="${esc(it.id)}" data-iedit style="display:grid">
+            <label>Name<input type="text" id="en-${esc(it.id)}" data-en value="${esc(it.name)}" required></label>
+            <div class="f2"><label>Price, Ft<input type="number" inputmode="numeric" min="0" id="ep-${esc(it.id)}" data-ep value="${esc(+it.price||0)}"></label><label>Qty<input type="number" min="1" id="eq-${esc(it.id)}" data-eq value="${esc(it.qty||1)}"></label></div>
+            <label>Product link<input type="url" id="eu-${esc(it.id)}" data-eu value="${esc(lnk(it))}" placeholder="Paste a link"></label>
+            <div class="acts"><button class="btn" type="submit">Save</button><button class="btn alt" type="button" data-icancel>Cancel</button></div></form>`
+          :`<div class="item${it.got?' got':''}" data-i="${esc(it.id)}"><input type="checkbox" data-got${it.got?' checked':''} aria-label="Bought already"><span class="nm">${/^https:\/\//.test(lnk(it))?`<a href="${esc(lnk(it))}" target="_blank" rel="noopener">${esc(it.name)}</a>`:`<span class="t">${esc(it.name)}</span>`}<small>${it.qty>1?esc(it.qty)+' × '+ft(it.price)+' · ':''}${esc(guess(lnk(it)).shop||'no link')}</small></span><span class="pr">${ft(it.price*(it.qty||1))}</span><button class="ib" data-iedit-btn aria-label="Edit ${esc(it.name)}" style="background:transparent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="ib" data-idel aria-label="Remove ${esc(it.name)}" style="background:transparent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></div>`).join('')||'<p class="hint">No items yet — paste a product link below.</p>'}</div>
+        <form class="addi" data-add>
+          <label class="full">Product link<input type="url" id="iu-${esc(g.id)}" placeholder="Paste a link from any shop" data-url></label>
+          <label class="full">Name<input type="text" id="in-${esc(g.id)}" required data-nm placeholder="e.g. Screen protector"></label>
+          <label>Price, Ft<input type="number" inputmode="numeric" min="0" id="ip-${esc(g.id)}" required data-pr></label>
+          <label>Qty<input type="number" min="1" value="1" id="iq-${esc(g.id)}" data-qt></label>
+          <button class="btn" type="submit">Add</button>
+        </form>
+        <div class="paybox">
+          <label class="chk"><input type="checkbox" data-gpay id="gp-${esc(g.id)}"${g.pay===false?'':' checked'}> Put my shift pay into this jar</label>
+          ${g.pay===false?'':`<div class="f2"><label>Counting shifts from<input type="date" data-gfrom id="gf-${esc(g.id)}" value="${esc(T.from)}"></label><label>Share of my pay, %<input type="number" min="0" max="100" data-gshare id="gh-${esc(g.id)}" value="${esc(g.share??100)}"></label></div>
+          <p class="hint" style="margin:0">From your shifts since ${pdate(T.from).getDate()} ${MONTHS[pdate(T.from).getMonth()]}: <b>${ft(T.earned)}</b> earned${T.planned>0?`, and ${ft(T.planned)} more once your planned shifts are done`:''}.</p>`}
+        </div>
+        <div class="saved"><label>Extra money saved (not from shifts here), Ft<input type="number" inputmode="numeric" min="0" id="gs-${esc(g.id)}" data-saved value="${esc(+g.saved||0)}"></label>
+          <button class="btn alt" data-plus="5000">+5 000</button><button class="btn alt" data-plus="10000">+10 000</button></div>
+        <p class="note">Tick an item when you’ve bought it; it then counts as done. With several goals, split your pay between them with the share %.</p>
+      </div></article>`}
+  if(G.length)h+=`<div class="acts"><button class="btn alt" id="addEmpty">New goal</button>${G.some(g=>g.name===IDEA.name)?'':'<button class="btn ghost" id="addIdea">Add the iPad setup ideas</button>'}</div>`;
+  $('#goals').innerHTML=h;
+}
+const gOf=el=>S.goals[el.closest('[data-g]')?.dataset.g];
+const saveG=g=>put('goals',g.id,g);
+$('#goals').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='addIdea'){const id=uid();saveG({id,name:IDEA.name,saved:0,created:Date.now(),items:IDEA.items.map(i=>({...i,id:uid(),got:false}))});render(true);return}
+  if(b.id==='addEmpty'){const id=uid();saveG({id,name:'New goal',saved:0,created:Date.now(),items:[]});render(true);setTimeout(()=>{const el=document.getElementById('gn-'+id);el?.focus();el?.select()},30);return}
+  const g=gOf(b);if(!g)return;
+  if(b.hasAttribute('data-gdel')){const old=g;put('goals',g.id,null);render(true);toast('Goal deleted',()=>saveG(old));return}
+  if(b.dataset.plus){saveG({...g,saved:(+g.saved||0)+ +b.dataset.plus});render(true);return}
+  if(b.hasAttribute('data-iedit-btn')){editItem=b.closest('[data-i]').dataset.i;render(true);setTimeout(()=>document.getElementById('ep-'+editItem)?.focus(),30);return}
+  if(b.hasAttribute('data-icancel')){editItem=null;render(true);return}
+  if(b.hasAttribute('data-idel')){const iid=b.closest('[data-i]').dataset.i,old=g;saveG({...g,items:g.items.filter(i=>i.id!==iid)});render(true);toast('Item removed',()=>saveG(old));return}
+});
+$('#goals').addEventListener('change',e=>{const t=e.target,g=gOf(t);if(!g)return;
+  if(t.hasAttribute('data-got')){const iid=t.closest('[data-i]').dataset.i;saveG({...g,items:g.items.map(i=>i.id===iid?{...i,got:t.checked}:i)});render(true)}
+  else if(t.hasAttribute('data-gname')){saveG({...g,name:t.value.trim()||'My goal'});render(true)}
+  else if(t.hasAttribute('data-gpay')){saveG({...g,pay:t.checked,from:gFrom(g)});render(true)}
+  else if(t.hasAttribute('data-gfrom')){if(t.value){saveG({...g,from:t.value});render(true)}}
+  else if(t.hasAttribute('data-gshare')){saveG({...g,share:Math.min(100,Math.max(0,+t.value||0))});render(true)}
+  else if(t.hasAttribute('data-saved')){saveG({...g,saved:Math.max(0,+t.value||0)});render(true)}});
+$('#goals').addEventListener('input',e=>{const t=e.target;if(!t.hasAttribute('data-url'))return;const f=t.closest('form'),nm=f.querySelector('[data-nm]'),gs=guess(t.value);
+  if(gs.name&&(!nm.value||nm.dataset.auto)){nm.value=gs.name;nm.dataset.auto='1'}});
+$('#goals').addEventListener('submit',e=>{e.preventDefault();const f=e.target,g=gOf(f);if(!g)return;
+  if(f.hasAttribute('data-iedit')){const iid=f.dataset.i;let url=f.querySelector('[data-eu]').value.trim();if(url&&!/^https?:\/\//i.test(url))url='https://'+url;
+    const old=g;saveG({...g,items:g.items.map(i=>i.id===iid?{...i,name:f.querySelector('[data-en]').value.trim()||i.name,price:Math.max(0,+f.querySelector('[data-ep]').value||0),qty:Math.max(1,+f.querySelector('[data-eq]').value||1),url}:i)});
+    editItem=null;document.activeElement?.blur();render(true);toast('Item updated',()=>saveG(old));return}
+  let url=f.querySelector('[data-url]').value.trim();if(url&&!/^https?:\/\//i.test(url))url='https://'+url;
+  const it={id:uid(),name:f.querySelector('[data-nm]').value.trim(),price:Math.max(0,+f.querySelector('[data-pr]').value||0),qty:Math.max(1,+f.querySelector('[data-qt]').value||1),url,got:false};
+  if(!it.name)return;saveG({...g,items:[...(g.items||[]),it]});document.activeElement?.blur();render(true);toast('Added to '+g.name)});
+
+/* ---------- rates view ---------- */
+function renderRates(){
+  const s=S.settings,R=rates(),dis=s.linked?' disabled':'',sd=s.satSame?' disabled':'';
+  const cell=(k,d)=>`<input type="number" inputmode="numeric" min="0" id="r-${k}" data-r="${k}" value="${R[k]}"${d}>`;
+  $('#rates').innerHTML=`
+  <div class="card fs">
+    <h2 style="font-size:28px">Hourly pay</h2>
+    <label class="chk"><input type="checkbox" id="r-linked"${s.linked?' checked':''}> Work out the other rates from the base rate</label>
+    ${s.linked?`<div class="f3"><label>Base rate, Ft/h<input type="number" inputmode="numeric" min="0" id="r-base" value="${esc(s.base)}"></label><label>Night extra, %<input type="number" min="0" id="r-np" value="${esc(s.nightPct)}"></label><label>Sunday extra, %<input type="number" min="0" id="r-sp" value="${esc(s.sunPct)}"></label></div>
+    <p class="note">Your rates match this exactly: 2 100 base, +15% at night = 2 415, +35% on Sunday = 2 835 and 3 261. When you get a raise, just change the base.</p>`:''}
+    <div class="rtab"><span></span><span class="h">Day</span><span class="h">Night</span>
+      <b>Weekday</b>${cell('wdD',dis)}${cell('wdN',dis)}
+      <b>Saturday</b>${cell('satD',sd)}${cell('satN',sd)}
+      <b>Sunday</b>${cell('sunD',dis)}${cell('sunN',dis)}</div>
+    <label class="chk"><input type="checkbox" id="r-sat"${s.satSame?' checked':''}> Saturday pays the same as weekdays</label>
+    <div class="f2"><label>Day starts at<select id="r-ds">${[...Array(24).keys()].map(h=>`<option value="${h}"${h==s.dayStart?' selected':''}>${pad(h)}:00</option>`).join('')}</select></label>
+    <label>Night starts at<select id="r-ns">${[...Array(24).keys()].map(h=>`<option value="${h}"${h==s.nightStart?' selected':''}>${pad(h)}:00</option>`).join('')}</select></label></div>
+    <p class="note">New shifts keep the rates in force when you add them, so a raise doesn’t change old months.</p>
+    <div class="acts"><button class="btn alt" id="applyAll">Use these rates for all shifts</button></div>
+  </div>
+  <div class="card fs">
+    <h2 style="font-size:28px">Take-home</h2>
+    <label>Deductions from your pay, %<input type="number" min="0" max="60" step="0.5" id="r-dd" value="${esc(s.deduct)}"></label>
+    <div class="pre">${[[0,'0% · student job via school co-op, under 25'],[18.5,'18.5% · employee under 25'],[33.5,'33.5% · employee 25 or older']].map(([v,l])=>`<button class="pill" data-dd="${v}">${l}</button>`).join('')}</div>
+    <p class="note">About these: in Hungary under‑25s usually pay no income tax (up to a limit), but employees still pay 18.5% social security; through a school co‑operative (iskolaszövetkezet) students under 25 usually pay nothing. Check your payslip — whatever it shows is right for you.</p>
+    <h2 style="font-size:28px;margin-top:10px">Quick picks</h2>
+    <div class="pre">${(s.presets||[]).map((p,i)=>`<button class="pill" data-rmp="${i}" aria-label="Remove ${esc(p.s)} to ${esc(p.e)}">${esc(p.s)}–${esc(p.e)} ×</button>`).join('')||'<span class="hint">None. Save one from the shift form.</span>'}</div>
+    <p class="note">Tap one to remove it.</p>
+  </div>
+  <div class="card fs">
+    <h2 style="font-size:28px">Backup</h2>
+    <p class="hint" style="margin:0">${deviceMode?'Your data is kept only on this phone. Download a backup now and then so you never lose it.':'Your data is saved to your Claude account. A backup file is an extra copy you can keep or move to another phone.'}</p>
+    <div class="acts"><button class="btn" id="bkDown">Download backup</button><button class="btn alt" id="bkCopy">Copy backup</button></div>
+    <label>Restore from a backup file<input type="file" accept=".json,application/json,text/plain" id="bkFile"></label>
+    <label>…or paste backup text<textarea id="bkText" placeholder="Paste a copied backup here" style="min-height:80px"></textarea></label>
+    <div class="acts"><button class="btn alt" id="bkPaste">Restore pasted backup</button></div>
+    <p class="note">Restoring adds the shifts and goals from the backup; it doesn’t delete anything.</p>
+  </div>
+  <div class="card fs">
+    <h2 style="font-size:28px">Share with friends</h2>
+    <p class="hint" style="margin:0">Send friends the link. They open it in Safari (or Chrome), tap Share → Add to Home Screen, and get their own empty app — they can’t see your shifts. They should set their own pay first.</p>
+    <div class="acts">${window.claude?.use?'<button class="btn" id="getApp">Download the app file</button>':''}<button class="btn alt" id="copyLink">Copy link</button></div>
+  </div>`;
+}
+const setS=o=>{put('settings',{...S.settings,...o});render(true)};
+$('#rates').addEventListener('change',e=>{const t=e.target,v=+t.value||0;
+  if(t.id==='r-linked'){const R=rates();setS({linked:t.checked,...R,satSame:S.settings.satSame,dayStart:S.settings.dayStart,nightStart:S.settings.nightStart})}
+  else if(t.id==='r-sat'){const R=rates();setS({satSame:t.checked,satD:R.wdD,satN:R.wdN})}
+  else if(t.id==='r-base')setS({base:v});else if(t.id==='r-np')setS({nightPct:v});else if(t.id==='r-sp')setS({sunPct:v});
+  else if(t.id==='r-ds')setS({dayStart:v});else if(t.id==='r-ns')setS({nightStart:v});
+  else if(t.id==='r-dd')setS({deduct:Math.min(60,Math.max(0,v))});
+  else if(t.dataset.r)setS({[t.dataset.r]:v})});
+$('#rates').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.dd!=null)setS({deduct:+b.dataset.dd});
+  else if(b.dataset.rmp!=null){const P=[...S.settings.presets];P.splice(+b.dataset.rmp,1);setS({presets:P})}
+  else if(b.id==='applyAll'){const R=rates(),olds=Object.values(S.shifts).filter(s=>JSON.stringify(s.rates)!==JSON.stringify(R));for(const s of olds)put('shifts',s.id,{...s,rates:R});render(true);toast(olds.length?olds.length+' shifts updated':'All shifts already use these rates',olds.length?()=>olds.forEach(s=>put('shifts',s.id,s)):null)}});
+
+
+/* ---------- schedule import ---------- */
+const SCHED=[];
+const HU_DOW=['vasárnap','hétfő','kedd','szerda','csütörtök','péntek','szombat'];
+const hasShift=x=>Object.values(S.shifts).some(s=>s.date===x.date&&s.start===x.start&&s.end===x.end);
+function addMany(L){const R=rates(),ids=[];for(const x of L){if(hasShift(x))continue;const id=uid();ids.push(id);put('shifts',id,{start:x.start,end:x.end,brk:0,bonus:0,bonusType:'ft',holiday:false,note:x.note||'',id,date:x.date,rates:R,created:Date.now()})}
+  toast(ids.length?ids.length+' shifts added':'These shifts are already in',ids.length?()=>ids.forEach(i=>put('shifts',i,null)):null);render(true);return ids.length}
+function parseSched(t){const out=[];for(const line of String(t).split(/\r?\n/)){
+  const d=line.match(/(\d{4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})/),m=line.match(/(\d{1,2})[:.](\d{2})\s*[-–—]\s*(\d{1,2})[:.](\d{2})/);if(!d||!m)continue;
+  const after=line.slice(line.indexOf(m[0])+m[0].length).trim().split(/\t|\s{2,}/)[0]||'';
+  out.push({date:d[1]+'-'+pad(+d[2])+'-'+pad(+d[3]),start:pad(+m[1])+':'+m[2],end:pad(+m[3])+':'+m[4],note:after.slice(0,40)})}return out}
+let pasteText='';
+function renderImport(){
+  const dis=S.settings.dismissed||[],todo=SCHED.filter(x=>!hasShift(x)),show=todo.length&&!dis.includes('dec2026');
+  let tot=0;for(const x of SCHED)tot+=calc(x).net;
+  const P=parseSched(pasteText),Pn=P.filter(x=>!hasShift(x));
+  const el=$('#imp');if(el.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')return;
+  el.innerHTML=(show?`<div class="imp"><h2>Your December schedule</h2>
+    <span>${SCHED.length} shifts from your schedule, worth about ${ft(tot)}. ${todo.length<SCHED.length?(SCHED.length-todo.length)+' are already in, so only the rest get added.':''}</span>
+    <div class="sl">${SCHED.map(x=>{const d=pdate(x.date);return`<span class="${hasShift(x)?'have':''}">${d.getDate()}. ${HU_DOW[d.getDay()].slice(0,3)} ${x.start}–${x.end}</span>`}).join('')}</div>
+    <div class="acts"><button class="btn" id="impGo"${canImport()?'':' disabled'}>${canImport()?'Add '+todo.length+' shift'+(todo.length>1?'s':''):'Loading your saved shifts…'}</button><button class="btn ghost" id="impNo">Hide</button></div></div>`:'')+
+  `<details class="paste"${pasteText?' open':''}><summary>Paste a schedule from Excel or a message</summary><div class="card fs">
+    <label>Each line needs a date like 2026.12.01 and times like 4:00-8:00<textarea id="pasteBox" placeholder="2026.12.22  kedd  4:00-8:00  Work">${esc(pasteText)}</textarea></label>
+    <span class="hint" id="pasteInfo">${P.length?`Found ${P.length} shift${P.length>1?'s':''}${P.length-Pn.length?', '+(P.length-Pn.length)+' already in':''}.`:'Nothing found yet.'}</span>
+    <div class="acts"><button class="btn" id="pasteGo"${Pn.length&&canImport()?'':' disabled'}>Add ${Pn.length||''} shift${Pn.length===1?'':'s'}</button></div></div></details>`;
+}
+$('#imp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='impGo')addMany(SCHED);
+  else if(b.id==='impNo'){put('settings',{...S.settings,dismissed:[...(S.settings.dismissed||[]),'dec2026']});render(true)}
+  else if(b.id==='pasteGo'){addMany(parseSched(pasteText));pasteText='';render(true)}});
+$('#imp').addEventListener('input',e=>{if(e.target.id!=='pasteBox')return;pasteText=e.target.value;const P=parseSched(pasteText),Pn=P.filter(x=>!hasShift(x));
+  $('#pasteInfo').textContent=P.length?`Found ${P.length} shift${P.length>1?'s':''}${P.length-Pn.length?', '+(P.length-Pn.length)+' already in':''}.`:'Nothing found yet.';
+  const g=$('#pasteGo');g.disabled=!(Pn.length&&canImport());g.textContent='Add '+(Pn.length||'')+' shift'+(Pn.length===1?'':'s')});
+
+
+/* ---------- save & backup ---------- */
+const APP_URL=location.origin+location.pathname.replace(/index\.html$/,'');
+async function getApp(){let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(e){}
+  if(!dl)return toast('Downloading isn’t available here — use Copy link instead');
+  let txt;try{const r=await fetch('app.html');if(!r.ok)throw 0;txt=await r.text()}catch(e){return toast('Couldn’t get the app file — try again')}
+  try{await dl.save({filename:'Shift and save.html',data:txt});toast('App file ready to send')}
+  catch(e){toast(e&&e.code==='declined'?'Download cancelled':e&&e.code==='host_unavailable'?'This app can’t save files — open the link in a browser to download':'Couldn’t download — try again')}}
+$('#saveBtn').onclick=async()=>{saveLocal();
+  if(deviceMode)return toast('✓ Saved on this phone');
+  if(offline){toast('Saved on this phone only — sign in to save to your account');$('#warn').scrollIntoView({block:'center'});return}
+  if(!ready||!got.app||!got.shifts||!got.goals)return toast('Still loading your account — try again in a moment');
+  flush();await chain;toast(Object.keys(pending).length?'Couldn’t save just now — try again':'✓ Saved to your account')};
+const backupText=()=>JSON.stringify({app:'shift-and-save',v:1,at:new Date().toISOString(),settings:S.settings,shifts:Object.values(S.shifts),goals:Object.values(S.goals)},null,1);
+async function copyBackup(){try{await navigator.clipboard.writeText(backupText());toast('Backup copied — paste it into Notes or a message to keep it')}catch(e){toast('Couldn’t copy here')}}
+async function downloadBackup(){const name='shift-and-save-backup-'+todayS()+'.json',txt=backupText();
+  if(!window.claude?.use){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded');return}catch(e){}}
+  let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(e){}
+  if(!dl)return copyBackup();
+  try{await dl.save({filename:name,data:txt});toast('Backup saved')}catch(e){copyBackup()}}
+function restore(txt){let d;try{d=JSON.parse(txt)}catch(e){return toast('That isn’t a backup file')}
+  if(!d||d.app!=='shift-and-save')return toast('That isn’t a Shift and save backup');
+  let ns=0,ng=0;for(const x of d.shifts||[])if(x&&x.id&&x.date){put('shifts',x.id,x);ns++}for(const g of d.goals||[])if(g&&g.id){put('goals',g.id,g);ng++}
+  if(d.settings)put('settings',{...DEF,...d.settings});render(true);toast(`Restored ${ns} shifts and ${ng} goals`)}
+$('#rates').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='bkDown')downloadBackup();else if(b.id==='bkCopy')copyBackup();
+  else if(b.id==='getApp')getApp();
+  else if(b.id==='copyLink'){navigator.clipboard.writeText(APP_URL).then(()=>toast('Link copied — paste it in a message to your friends'),()=>toast(APP_URL))}
+  else if(b.id==='bkPaste'){const t=$('#bkText').value.trim();if(t)restore(t)}});
+$('#rates').addEventListener('change',e=>{if(e.target.id!=='bkFile')return;const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(restore).catch(()=>toast('Couldn’t read that file'))});
+
+
+$('#warn').addEventListener('click',e=>{if(e.target.id==='hideInst'){try{localStorage.setItem('sas.hideInstall','1')}catch(x){}renderWarn()}});
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{navigator.storage?.persist?.()}catch(e){}
+
+/* ---------- nav ---------- */
+function show(v){view=v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['shifts','goals','rates'].includes(h))show(h)});
+$('#prevM').onclick=()=>{cur=cur.m?{y:cur.y,m:cur.m-1}:{y:cur.y-1,m:11};render(true)};
+$('#nextM').onclick=()=>{cur=cur.m<11?{y:cur.y,m:cur.m+1}:{y:cur.y+1,m:0};render(true)};
+document.addEventListener('click',e=>{const d=e.target.closest('[data-day]');if(d&&!e.target.closest('#sheet'))openDay(d.dataset.day)});
+
+const h0=location.hash.slice(1);if(['shifts','goals','rates'].includes(h0))show(h0);
+render(true);
+initDb();
+}
+</script>
+</body>
+</html>
